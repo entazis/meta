@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meta Tag Generator | Open Graph & Twitter Cards</title>
+  <meta name="description" content="Generate Open Graph and Twitter Card meta tags. Preview how your links appear on social media.">
+  <meta property="og:title" content="Meta Tag Generator">
+  <meta property="og:description" content="Generate Open Graph and Twitter Card meta tags with live social preview.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://meta.entazis.dev">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏷️</text></svg>">
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --surface-2: #242424;
+      --border: #333;
+      --text: #e5e5e5;
+      --text-muted: #888;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, var(--primary), #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: var(--text-muted);
+    }
+
+    .char-count {
+      font-size: 0.75rem;
+      font-weight: 400;
+    }
+
+    .char-count.warning { color: var(--warning); }
+    .char-count.error { color: var(--error); }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .preview-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 0.5rem 1rem;
+      border: none;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .tab:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .preview-container {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 1.5rem;
+      min-height: 200px;
+    }
+
+    /* Twitter Card Preview */
+    .twitter-card {
+      max-width: 504px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .twitter-card-image {
+      width: 100%;
+      height: 260px;
+      background: var(--surface-2);
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .twitter-card-content {
+      padding: 0.75rem 1rem;
+    }
+
+    .twitter-card-domain {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .twitter-card-title {
+      font-size: 0.95rem;
+      font-weight: 400;
+      margin-bottom: 0.25rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .twitter-card-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Facebook Preview */
+    .facebook-card {
+      max-width: 500px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .facebook-card-image {
+      width: 100%;
+      height: 260px;
+      background: var(--surface-2);
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .facebook-card-content {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .facebook-card-domain {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+
+    .facebook-card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .facebook-card-desc {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* LinkedIn Preview */
+    .linkedin-card {
+      max-width: 520px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .linkedin-card-image {
+      width: 100%;
+      height: 270px;
+      background: var(--surface-2);
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .linkedin-card-content {
+      padding: 12px;
+    }
+
+    .linkedin-card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .linkedin-card-domain {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Slack Preview */
+    .slack-card {
+      max-width: 400px;
+      border-left: 4px solid var(--primary);
+      padding-left: 12px;
+    }
+
+    .slack-card-sitename {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .slack-card-title {
+      font-size: 1rem;
+      color: #1d9bd1;
+      font-weight: 500;
+      margin-bottom: 0.25rem;
+    }
+
+    .slack-card-desc {
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .slack-card-image {
+      width: 360px;
+      height: 190px;
+      background: var(--surface-2);
+      background-size: cover;
+      background-position: center;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    /* Code output */
+    .code-section {
+      margin-top: 2rem;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .code-output {
+      background: #0d0d0d;
+      border-radius: 12px;
+      padding: 1rem;
+      overflow-x: auto;
+      position: relative;
+    }
+
+    .code-output pre {
+      margin: 0;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      color: #e5e5e5;
+    }
+
+    .code-output .tag { color: #f472b6; }
+    .code-output .attr { color: #a78bfa; }
+    .code-output .value { color: #4ade80; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.625rem 1.25rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn.success {
+      background: var(--success);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+    }
+
+    .tips {
+      margin-top: 2rem;
+      padding: 1rem;
+      background: var(--surface-2);
+      border-radius: 8px;
+      border-left: 3px solid var(--primary);
+    }
+
+    .tips h3 {
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .tips ul {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding-left: 1.25rem;
+    }
+
+    .tips li {
+      margin-bottom: 0.25rem;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 4rem;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🏷️ Meta Tag Generator</h1>
+      <p class="subtitle">Generate Open Graph & Twitter Card tags with live social preview</p>
+    </header>
+
+    <div class="main-grid">
+      <!-- Input Panel -->
+      <div class="panel">
+        <h2 class="panel-title">📝 Page Information</h2>
+        
+        <div class="form-group">
+          <label for="url">
+            Page URL
+            <span class="char-count" id="url-count"></span>
+          </label>
+          <input type="url" id="url" placeholder="https://example.com/page">
+        </div>
+
+        <div class="form-group">
+          <label for="title">
+            Title
+            <span class="char-count" id="title-count">0/70</span>
+          </label>
+          <input type="text" id="title" placeholder="Your page title" maxlength="100">
+          <p class="hint">Recommended: 50-60 characters</p>
+        </div>
+
+        <div class="form-group">
+          <label for="description">
+            Description
+            <span class="char-count" id="desc-count">0/200</span>
+          </label>
+          <textarea id="description" placeholder="A compelling description of your page..." maxlength="300"></textarea>
+          <p class="hint">Recommended: 150-160 characters</p>
+        </div>
+
+        <div class="form-group">
+          <label for="image">Image URL</label>
+          <input type="url" id="image" placeholder="https://example.com/image.jpg">
+          <p class="hint">Recommended: 1200×630px for best display</p>
+        </div>
+
+        <div class="form-group">
+          <label for="sitename">Site Name</label>
+          <input type="text" id="sitename" placeholder="Your Site Name">
+        </div>
+
+        <div class="form-group">
+          <label for="type">Content Type</label>
+          <select id="type">
+            <option value="website">Website</option>
+            <option value="article">Article</option>
+            <option value="product">Product</option>
+            <option value="profile">Profile</option>
+            <option value="video.other">Video</option>
+            <option value="music.song">Music</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="twitter-card">Twitter Card Type</label>
+          <select id="twitter-card">
+            <option value="summary_large_image">Summary Large Image</option>
+            <option value="summary">Summary</option>
+            <option value="player">Player</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="twitter-handle">Twitter Handle (optional)</label>
+          <input type="text" id="twitter-handle" placeholder="@username">
+        </div>
+
+        <div class="tips">
+          <h3>💡 Quick Tips</h3>
+          <ul>
+            <li>Title: Keep under 60 chars to avoid truncation</li>
+            <li>Description: 150-160 chars is the sweet spot</li>
+            <li>Image: Use 1200×630px (1.91:1 ratio)</li>
+            <li>Always use absolute URLs for images</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Preview Panel -->
+      <div class="panel">
+        <h2 class="panel-title">👁️ Social Preview</h2>
+        
+        <div class="preview-tabs">
+          <button class="tab active" data-platform="twitter">Twitter/X</button>
+          <button class="tab" data-platform="facebook">Facebook</button>
+          <button class="tab" data-platform="linkedin">LinkedIn</button>
+          <button class="tab" data-platform="slack">Slack</button>
+        </div>
+
+        <div class="preview-container">
+          <!-- Twitter Preview -->
+          <div id="preview-twitter" class="preview">
+            <div class="twitter-card">
+              <div class="twitter-card-image" id="tw-image">No image</div>
+              <div class="twitter-card-content">
+                <div class="twitter-card-domain" id="tw-domain">example.com</div>
+                <div class="twitter-card-title" id="tw-title">Your page title</div>
+                <div class="twitter-card-desc" id="tw-desc">Your page description will appear here...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Facebook Preview -->
+          <div id="preview-facebook" class="preview hidden">
+            <div class="facebook-card">
+              <div class="facebook-card-image" id="fb-image">No image</div>
+              <div class="facebook-card-content">
+                <div class="facebook-card-domain" id="fb-domain">EXAMPLE.COM</div>
+                <div class="facebook-card-title" id="fb-title">Your page title</div>
+                <div class="facebook-card-desc" id="fb-desc">Your page description will appear here...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LinkedIn Preview -->
+          <div id="preview-linkedin" class="preview hidden">
+            <div class="linkedin-card">
+              <div class="linkedin-card-image" id="li-image">No image</div>
+              <div class="linkedin-card-content">
+                <div class="linkedin-card-title" id="li-title">Your page title</div>
+                <div class="linkedin-card-domain" id="li-domain">example.com</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slack Preview -->
+          <div id="preview-slack" class="preview hidden">
+            <div class="slack-card">
+              <div class="slack-card-sitename" id="sl-sitename">Site Name</div>
+              <div class="slack-card-title" id="sl-title">Your page title</div>
+              <div class="slack-card-desc" id="sl-desc">Your page description will appear here...</div>
+              <div class="slack-card-image" id="sl-image">No image</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Code Output -->
+        <div class="code-section">
+          <div class="code-header">
+            <h3>📋 Generated Meta Tags</h3>
+            <button class="btn" id="copy-btn">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              Copy
+            </button>
+          </div>
+          <div class="code-output">
+            <pre id="code-output"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Built with ☕ by <a href="https://entazis.dev">entazis.dev</a>
+    </footer>
+  </div>
+
+  <script>
+    // Elements
+    const inputs = {
+      url: document.getElementById('url'),
+      title: document.getElementById('title'),
+      description: document.getElementById('description'),
+      image: document.getElementById('image'),
+      sitename: document.getElementById('sitename'),
+      type: document.getElementById('type'),
+      twitterCard: document.getElementById('twitter-card'),
+      twitterHandle: document.getElementById('twitter-handle')
+    };
+
+    const counts = {
+      title: document.getElementById('title-count'),
+      desc: document.getElementById('desc-count')
+    };
+
+    const tabs = document.querySelectorAll('.tab');
+    const previews = document.querySelectorAll('.preview');
+    const copyBtn = document.getElementById('copy-btn');
+    const codeOutput = document.getElementById('code-output');
+
+    // Extract domain from URL
+    function getDomain(url) {
+      try {
+        return new URL(url).hostname;
+      } catch {
+        return 'example.com';
+      }
+    }
+
+    // Update character counts
+    function updateCounts() {
+      const titleLen = inputs.title.value.length;
+      const descLen = inputs.description.value.length;
+
+      counts.title.textContent = `${titleLen}/70`;
+      counts.title.className = 'char-count' + 
+        (titleLen > 70 ? ' error' : titleLen > 60 ? ' warning' : '');
+
+      counts.desc.textContent = `${descLen}/200`;
+      counts.desc.className = 'char-count' + 
+        (descLen > 200 ? ' error' : descLen > 160 ? ' warning' : '');
+    }
+
+    // Update previews
+    function updatePreviews() {
+      const data = {
+        url: inputs.url.value || 'https://example.com',
+        title: inputs.title.value || 'Your page title',
+        description: inputs.description.value || 'Your page description will appear here...',
+        image: inputs.image.value,
+        sitename: inputs.sitename.value || 'Site Name',
+        domain: getDomain(inputs.url.value || 'https://example.com')
+      };
+
+      // Twitter
+      document.getElementById('tw-domain').textContent = data.domain;
+      document.getElementById('tw-title').textContent = data.title;
+      document.getElementById('tw-desc').textContent = data.description;
+      const twImg = document.getElementById('tw-image');
+      if (data.image) {
+        twImg.style.backgroundImage = `url(${data.image})`;
+        twImg.textContent = '';
+      } else {
+        twImg.style.backgroundImage = '';
+        twImg.textContent = 'No image';
+      }
+
+      // Facebook
+      document.getElementById('fb-domain').textContent = data.domain.toUpperCase();
+      document.getElementById('fb-title').textContent = data.title;
+      document.getElementById('fb-desc').textContent = data.description;
+      const fbImg = document.getElementById('fb-image');
+      if (data.image) {
+        fbImg.style.backgroundImage = `url(${data.image})`;
+        fbImg.textContent = '';
+      } else {
+        fbImg.style.backgroundImage = '';
+        fbImg.textContent = 'No image';
+      }
+
+      // LinkedIn
+      document.getElementById('li-domain').textContent = data.domain;
+      document.getElementById('li-title').textContent = data.title;
+      const liImg = document.getElementById('li-image');
+      if (data.image) {
+        liImg.style.backgroundImage = `url(${data.image})`;
+        liImg.textContent = '';
+      } else {
+        liImg.style.backgroundImage = '';
+        liImg.textContent = 'No image';
+      }
+
+      // Slack
+      document.getElementById('sl-sitename').textContent = data.sitename;
+      document.getElementById('sl-title').textContent = data.title;
+      document.getElementById('sl-desc').textContent = data.description;
+      const slImg = document.getElementById('sl-image');
+      if (data.image) {
+        slImg.style.backgroundImage = `url(${data.image})`;
+        slImg.textContent = '';
+      } else {
+        slImg.style.backgroundImage = '';
+        slImg.textContent = 'No image';
+      }
+    }
+
+    // Generate code
+    function generateCode() {
+      const url = inputs.url.value;
+      const title = inputs.title.value;
+      const description = inputs.description.value;
+      const image = inputs.image.value;
+      const sitename = inputs.sitename.value;
+      const type = inputs.type.value;
+      const twitterCard = inputs.twitterCard.value;
+      const twitterHandle = inputs.twitterHandle.value;
+
+      let tags = [];
+      
+      // Basic
+      if (title) tags.push(`<span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="value">"title"</span> <span class="attr">content</span>=<span class="value">"${escapeHtml(title)}"</span><span class="tag">&gt;</span>`);
+      if (description) tags.push(`<span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="value">"description"</span> <span class="attr">content</span>=<span class="value">"${escapeHtml(description)}"</span><span class="tag">&gt;</span>`);
+      
+      tags.push('');
+      tags.push('<span class="tag">&lt;!-- Open Graph / Facebook --&gt;</span>');
+      tags.push(`<span class="tag">&lt;meta</span> <span class="attr">property</span>=<span class="value">"og:type"</span> <span class="attr">content</span>=<span class="value">"${type}"</span><span class="tag">&gt;</span>`);
+      if (url) tags.push(`<span class="tag">&lt;meta</span> <span class="attr">property</span>=<span class="value">"og:url"</span> <span class="attr">content</span>=<span class="value">"${escapeHtml(url)}"</span><span class="tag">&gt;</span>`);
+      if (title) tags.push(`<span class="tag">&lt;meta</span> <span class="attr">property</span>=<span class="value">"og:title"</span> <span class="attr">content</span>=<span class="value">"${escapeHtml(title)}"</span><span class="tag">&gt;</span>`);
+      if (description) tags.push(`<span class="tag">&lt;meta</span> <span class="attr">property</span>=<span class="value">"og:description"</span> <span class="attr">content</span>=<span class="value">"${escapeHtml(description)}"</span><span class="tag">&gt;</span>`);
+      if (image) tags.push(`<span class="tag">&lt;meta</span> <span class="attr">property</span>=<span class="value">"og:image"</span> <span class="attr">content</span>=<span class="value">"${escapeHtml(image)}"</span><span class="tag">&gt;</span>`);
+      if (sitename) tags.push(`<span class="tag">&lt;meta</span> <span class="attr">property</span>=<span class="value">"og:site_name"</span> <span class="attr">content</span>=<span class="value">"${escapeHtml(sitename)}"</span><span class="tag">&gt;</span>`);
+
+      tags.push('');
+      tags.push('<span class="tag">&lt;!-- Twitter --&gt;</span>');
+      tags.push(`<span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="value">"twitter:card"</span> <span class="attr">content</span>=<span class="value">"${twitterCard}"</span><span class="tag">&gt;</span>`);
+      if (url) tags.push(`<span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="value">"twitter:url"</span> <span class="attr">content</span>=<span class="value">"${escapeHtml(url)}"</span><span class="tag">&gt;</span>`);
+      if (title) tags.push(`<span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="value">"twitter:title"</span> <span class="attr">content</span>=<span class="value">"${escapeHtml(title)}"</span><span class="tag">&gt;</span>`);
+      if (description) tags.push(`<span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="value">"twitter:description"</span> <span class="attr">content</span>=<span class="value">"${escapeHtml(description)}"</span><span class="tag">&gt;</span>`);
+      if (image) tags.push(`<span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="value">"twitter:image"</span> <span class="attr">content</span>=<span class="value">"${escapeHtml(image)}"</span><span class="tag">&gt;</span>`);
+      if (twitterHandle) {
+        const handle = twitterHandle.startsWith('@') ? twitterHandle : '@' + twitterHandle;
+        tags.push(`<span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="value">"twitter:site"</span> <span class="attr">content</span>=<span class="value">"${escapeHtml(handle)}"</span><span class="tag">&gt;</span>`);
+        tags.push(`<span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="value">"twitter:creator"</span> <span class="attr">content</span>=<span class="value">"${escapeHtml(handle)}"</span><span class="tag">&gt;</span>`);
+      }
+
+      codeOutput.innerHTML = tags.join('\n');
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Get plain text for copying
+    function getPlainCode() {
+      const url = inputs.url.value;
+      const title = inputs.title.value;
+      const description = inputs.description.value;
+      const image = inputs.image.value;
+      const sitename = inputs.sitename.value;
+      const type = inputs.type.value;
+      const twitterCard = inputs.twitterCard.value;
+      const twitterHandle = inputs.twitterHandle.value;
+
+      let tags = [];
+      
+      if (title) tags.push(`<meta name="title" content="${title}">`);
+      if (description) tags.push(`<meta name="description" content="${description}">`);
+      
+      tags.push('');
+      tags.push('<!-- Open Graph / Facebook -->');
+      tags.push(`<meta property="og:type" content="${type}">`);
+      if (url) tags.push(`<meta property="og:url" content="${url}">`);
+      if (title) tags.push(`<meta property="og:title" content="${title}">`);
+      if (description) tags.push(`<meta property="og:description" content="${description}">`);
+      if (image) tags.push(`<meta property="og:image" content="${image}">`);
+      if (sitename) tags.push(`<meta property="og:site_name" content="${sitename}">`);
+
+      tags.push('');
+      tags.push('<!-- Twitter -->');
+      tags.push(`<meta name="twitter:card" content="${twitterCard}">`);
+      if (url) tags.push(`<meta name="twitter:url" content="${url}">`);
+      if (title) tags.push(`<meta name="twitter:title" content="${title}">`);
+      if (description) tags.push(`<meta name="twitter:description" content="${description}">`);
+      if (image) tags.push(`<meta name="twitter:image" content="${image}">`);
+      if (twitterHandle) {
+        const handle = twitterHandle.startsWith('@') ? twitterHandle : '@' + twitterHandle;
+        tags.push(`<meta name="twitter:site" content="${handle}">`);
+        tags.push(`<meta name="twitter:creator" content="${handle}">`);
+      }
+
+      return tags.join('\n');
+    }
+
+    // Tab switching
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        
+        previews.forEach(p => p.classList.add('hidden'));
+        document.getElementById(`preview-${tab.dataset.platform}`).classList.remove('hidden');
+      });
+    });
+
+    // Copy button
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(getPlainCode());
+        copyBtn.innerHTML = `
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          Copied!
+        `;
+        copyBtn.classList.add('success');
+        setTimeout(() => {
+          copyBtn.innerHTML = `
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            Copy
+          `;
+          copyBtn.classList.remove('success');
+        }, 2000);
+      } catch (err) {
+        console.error('Copy failed:', err);
+      }
+    });
+
+    // Event listeners for all inputs
+    Object.values(inputs).forEach(input => {
+      input.addEventListener('input', () => {
+        updateCounts();
+        updatePreviews();
+        generateCode();
+      });
+    });
+
+    // Initial render
+    updateCounts();
+    updatePreviews();
+    generateCode();
+
+    // Tracking
+    fetch('/api/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        metrics: [{
+          name: 'web_page_visits',
+          type: 'counter',
+          value: 1,
+          labels: { site: 'meta', page: location.pathname }
+        }]
+      })
+    }).catch(() => {});
+  </script>
+</body>
+</html>
